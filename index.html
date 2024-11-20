@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KYC risk scoring with a rules file</title>
+<meta name="description" content="A small rules engine that turns onboarding signals (liveness score, document checks, country, age) into a risk score and a reason list.">
+<style>
+  :root { --accent: #be185d; --bg: #f4f8f6; --ink: #1b1f24; --muted: #5d6670; --card: #fff; --line: #dde2e8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 56px; }
+  h1 { font-size: 1.55rem; line-height: 1.25; margin: 0 0 6px; }
+  p.lead { color: var(--muted); margin: 0 0 22px; }
+  form { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+  label { display: block; font-weight: 600; font-size: .9rem; margin: 14px 0 5px; }
+  label:first-child { margin-top: 0; }
+  input[type=text], input[type=number], textarea, select { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; font: inherit; background: #fff; }
+  textarea { min-height: 120px; font-family: ui-monospace, "SFMono-Regular", Consolas, monospace; font-size: .86rem; }
+  button { margin-top: 16px; background: var(--accent); color: #fff; border: 0; border-radius: 7px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+  button:hover { filter: brightness(1.08); }
+  h2 { font-size: 1rem; margin: 26px 0 8px; }
+  pre { background: #0f1720; color: #e6edf3; padding: 14px; border-radius: 9px; overflow: auto; font-size: .84rem; line-height: 1.5; margin: 0; }
+  .err { color: #b42318; font-weight: 600; }
+  footer { margin-top: 28px; color: var(--muted); font-size: .85rem; }
+  footer a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>KYC risk scoring with a rules file</h1>
+  <p class="lead">Keep your onboarding risk rules in data, get a score and the reasons behind it, and change the rules without touching code.</p>
+  <form id="form" autocomplete="off">
+    <label for="applicant">Applicant (JSON)</label>
+    <textarea id="applicant" spellcheck="false">{
+  &quot;liveness_score&quot;: 0.42,
+  &quot;document&quot;: {
+    &quot;expired&quot;: false,
+    &quot;suspect&quot;: true
+  },
+  &quot;country&quot;: &quot;XX&quot;,
+  &quot;age&quot;: 19
+}</textarea>
+    <label for="rules">Rules (JSON)</label>
+    <textarea id="rules" spellcheck="false">[
+  {
+    &quot;id&quot;: &quot;low_liveness&quot;,
+    &quot;field&quot;: &quot;liveness_score&quot;,
+    &quot;op&quot;: &quot;lt&quot;,
+    &quot;value&quot;: 0.5,
+    &quot;points&quot;: 40,
+    &quot;reason&quot;: &quot;liveness score below 0.5&quot;
+  },
+  {
+    &quot;id&quot;: &quot;doc_suspect&quot;,
+    &quot;field&quot;: &quot;document.suspect&quot;,
+    &quot;op&quot;: &quot;eq&quot;,
+    &quot;value&quot;: true,
+    &quot;points&quot;: 30,
+    &quot;reason&quot;: &quot;document flagged by forensic check&quot;
+  },
+  {
+    &quot;id&quot;: &quot;young&quot;,
+    &quot;field&quot;: &quot;age&quot;,
+    &quot;op&quot;: &quot;lt&quot;,
+    &quot;value&quot;: 18,
+    &quot;points&quot;: 15,
+    &quot;reason&quot;: &quot;under 18&quot;
+  }
+]</textarea>
+    <button type="submit">Calculate</button>
+  </form>
+  <h2>Result</h2>
+  <pre id="out" aria-live="polite">Waiting for input.</pre>
+  <footer>Runs entirely in your browser, nothing is uploaded. Examples and defaults are made-up data. <a href="https://faceonlive.com" target="_blank" rel="noopener">FaceOnLive</a> builds face recognition, liveness and ID document SDKs.</footer>
+</main>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

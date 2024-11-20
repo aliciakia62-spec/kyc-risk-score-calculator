@@ -1,0 +1,12 @@
+{
+  "name": "kyc-risk-score-calculator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A small rules engine that turns onboarding signals (liveness score, document checks, country, age) into a risk score and a reason list.",
+  "scripts": {
+    "test": "node --test",
+    "start": "python -m http.server 8000"
+  },
+  "license": "MIT"
+}
